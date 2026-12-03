@@ -85,6 +85,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_output_eventhubs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_eventhubs : (
         length(v.eventhub_name) > 0
       )
     ])
@@ -125,11 +133,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_output_eventhubs : (
+        v.authentication_mode == null || (contains(["Msi", "ConnectionString"], v.authentication_mode))
+      )
+    ])
+    error_message = "must be one of: Msi, ConnectionString"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_eventhubs : (
+        contains(["Avro", "Csv", "Json", "Parquet"], v.serialization.type)
+      )
+    ])
+    error_message = "must be one of: Avro, Csv, Json, Parquet"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_eventhubs : (
         v.serialization.field_delimiter == null || (contains([" ", ",", "\t", "|", ";"], v.serialization.field_delimiter))
       )
     ])
     error_message = "must be one of:  , ,, 	, |, ;"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_eventhubs : (
+        v.serialization.encoding == null || (contains(["UTF8"], v.serialization.encoding))
+      )
+    ])
+    error_message = "must be one of: UTF8"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_output_eventhubs : (
+        v.serialization.format == null || (contains(["Array", "LineSeparated"], v.serialization.format))
+      )
+    ])
+    error_message = "must be one of: Array, LineSeparated"
+  }
 }
 
